@@ -34,3 +34,27 @@ Phase 1: Project setup and energy system simulation.
 
 December 2026 - Project initiated and development
 environment configured.
+
+
+## Initial Simulation Results
+
+The initial simulation models a solar-powered energy system
+over 24 hours with a time resolution of five minutes.
+
+### System Parameters
+
+- Peak solar power: 120 W
+- Battery capacity: 300 Wh
+- Initial state of charge: 50%
+- Charging and discharging efficiency: 95%
+
+### Battery State of Charge
+
+![Battery SOC Simulation](battery_soc.png)
+
+The simulated results indicate periods of insufficient
+energy supply during the night and unused solar energy
+when the battery reaches its maximum capacity.
+
+These results are based on a simplified mathematical
+model and have not yet been validated using real hardware.
