@@ -125,3 +125,42 @@ These results highlight the importance of battery sizing and intelligent load sc
 ### Limitations
 
 The current simulation assumes identical daily solar generation and consumption profiles. Realistic weather variability and experimental hardware validation will be introduced in future development stages.
+
+## Software Testing and Validation
+
+GridSense includes an automated test suite using Python's
+built-in unittest framework.
+
+### Test Coverage
+
+| Component | Tests | Status |
+|---|---:|---|
+| Battery model | 10 | Passed |
+| Solar generation model | 7 | Passed |
+| Electrical load model | 6 | Passed |
+| Input validation | 8 | Passed |
+| Total | 31 | Passed |
+
+### Input Validation
+
+The battery model rejects invalid numerical inputs,
+including negative energy levels, invalid capacities,
+non-positive time steps and non-finite values.
+
+### Regression Testing
+
+The seven-day simulation was repeated after implementing
+input validation. All reported numerical results remained
+unchanged, and the energy conservation check passed.
+
+### Running the Tests
+
+Execute the following command from the project directory:
+
+    python -m unittest discover -v
+
+### Limitations
+
+The current tests verify selected mathematical and
+software properties. Experimental validation against
+physical hardware is still pending.
