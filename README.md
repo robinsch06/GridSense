@@ -58,3 +58,29 @@ when the battery reaches its maximum capacity.
 
 These results are based on a simplified mathematical
 model and have not yet been validated using real hardware.
+
+
+## Battery Capacity Study
+
+A parameter study was conducted across 31 battery
+capacities ranging from 350 Wh to 500 Wh, using
+increments of 5 Wh.
+
+All simulations used an identical initial stored
+energy of 150 Wh.
+
+![Battery Capacity Study](capacity_study.png)
+
+### Key Finding
+
+Under the simulated conditions, energy demand
+coverage reaches a maximum of approximately
+93.13% at a tested battery capacity of 375 Wh.
+
+Increasing battery capacity beyond this point
+does not improve demand coverage for the
+simulated day.
+
+Multi-day simulations and variable weather
+conditions are required before determining
+an optimal battery size.
