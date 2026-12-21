@@ -84,3 +84,44 @@ simulated day.
 Multi-day simulations and variable weather
 conditions are required before determining
 an optimal battery size.
+
+## Seven-Day Simulation
+
+The simulation was extended from a single day to seven consecutive days. The battery state is carried forward continuously without resetting at midnight.
+
+### Simulation Parameters
+
+- Simulation duration: 168 hours
+- Time step: 5 minutes
+- Simulation steps: 2016
+- Battery capacity: 300 Wh
+- Initial battery energy: 150 Wh
+- Identical solar generation and load profiles for each day
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Solar energy generated | 6416.87 Wh |
+| Total energy demand | 6510.00 Wh |
+| Supplied energy | 4730.79 Wh |
+| Unmet energy demand | 1779.21 Wh |
+| Unused solar energy | 1613.06 Wh |
+| Battery losses | 223.03 Wh |
+| Final battery energy | 0.00 Wh |
+| Demand coverage | 72.67% |
+| Energy balance check | PASSED |
+
+![Seven-Day Battery Simulation](multi_day_simulation.png)
+
+### Key Findings
+
+The battery repeatedly reaches its maximum capacity during the day and becomes fully depleted during the night.
+
+Approximately 25.14% of the generated solar energy remains unused, while 27.33% of the total energy demand cannot be supplied.
+
+These results highlight the importance of battery sizing and intelligent load scheduling.
+
+### Limitations
+
+The current simulation assumes identical daily solar generation and consumption profiles. Realistic weather variability and experimental hardware validation will be introduced in future development stages.
