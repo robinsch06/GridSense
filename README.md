@@ -28,13 +28,97 @@ the utilization of solar energy and battery storage.
 
 ## Project Status
 
-Phase 1: Project setup and energy system simulation.
+**Phase 1 – Energy System Simulation and Analysis**
+
+### Completed
+
+- Mathematical solar generation model
+- Electrical load model
+- Battery storage model
+- Single-day energy simulation
+- Battery capacity parameter study
+- Seven-day energy simulation
+- Weather-dependent solar generation
+- Modular software architecture
+- Automated unit and integration testing
+- Energy conservation verification
+
+### In Progress
+
+- Battery capacity analysis under variable weather conditions
+- Energy system performance optimization
+
+### Planned
+
+- ESP32-based monitoring prototype
+- Electrical power measurements
+- Experimental model validation
+- Predictive load scheduling
+- Interactive monitoring dashboard
 
 ## Development Log
 
-December 2026 - Project initiated and development
-environment configured.
+### December 2026
 
+- Initialized the project and configured the development environment.
+- Developed mathematical solar, load and battery models.
+- Implemented a 24-hour energy system simulation.
+- Conducted a battery capacity parameter study.
+- Extended the simulation to seven consecutive days.
+- Introduced variable weather conditions.
+- Refactored the simulation into reusable functions.
+- Implemented 52 automated tests.
+- Verified energy conservation across both simulation scenarios.
+
+## Installation and Usage
+
+### Requirements
+
+- Python 3
+- pip
+- Matplotlib
+- Git
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/robinsch06/GridSense.git
+cd GridSense
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Running the Simulations
+
+Single-day simulation:
+
+```bash
+python simulation.py
+```
+
+Battery capacity study:
+
+```bash
+python capacity_study.py
+```
+
+Seven-day simulation with and without weather effects:
+
+```bash
+python multi_day_simulation.py
+```
+
+### Running the Tests
+
+```bash
+python -m unittest discover -v
+```
 
 ## Initial Simulation Results
 
@@ -124,12 +208,191 @@ These results highlight the importance of battery sizing and intelligent load sc
 
 ### Limitations
 
-The current simulation assumes identical daily solar generation and consumption profiles. Realistic weather variability and experimental hardware validation will be introduced in future development stages.
+The baseline simulation assumes identical daily solar generation
+and consumption profiles. It serves as a reference scenario for
+evaluating the impact of variable weather conditions.
+
+## Weather Model
+
+A simplified weather model was introduced to investigate
+the influence of varying solar generation on battery
+performance and energy demand coverage.
+
+The model applies a dimensionless weather factor to the
+original solar power profile.
+
+### Mathematical Model
+
+The weather-dependent solar power is calculated as:
+
+$$
+P_{actual}(t) = P_{solar}(t) \cdot f_{weather}(d)
+$$
+
+Where:
+
+- P_actual(t): Adjusted solar power in watts
+- P_solar(t): Original solar power in watts
+- f_weather(d): Weather factor for the corresponding day
+
+The weather factor ranges from 0 to 1.
+
+### Weather Profile
+
+| Day | Weather condition | Weather factor | Peak solar power |
+|---|---|---:|---:|
+| Monday | Sunny | 1.00 | 120 W |
+| Tuesday | Partly cloudy | 0.80 | 96 W |
+| Wednesday | Cloudy | 0.50 | 60 W |
+| Thursday | Heavily overcast | 0.25 | 30 W |
+| Friday | Overcast | 0.35 | 42 W |
+| Saturday | Partly cloudy | 0.75 | 90 W |
+| Sunday | Sunny | 1.00 | 120 W |
+
+These weather conditions are synthetic scenarios and
+do not represent measured meteorological data.
+
+## Weather-Dependent Seven-Day Simulation
+
+The seven-day simulation was extended to incorporate
+variable daily weather conditions while maintaining
+identical battery parameters and electrical load profiles.
+
+Two scenarios were evaluated:
+
+- Baseline simulation with constant daily solar profiles.
+- Weather-dependent simulation with variable solar generation.
+
+Both scenarios use the same simulation algorithm,
+allowing a direct comparison of their results.
+
+### Battery State of Charge
+
+![Weather-Dependent Battery Simulation](weather_simulation.png)
+
+### Simulation Results
+
+| Metric | Baseline | Variable Weather |
+|---|---:|---:|
+| Solar energy generated | 6416.87 Wh | 4262.64 Wh |
+| Total energy demand | 6510.00 Wh | 6510.00 Wh |
+| Supplied energy | 4730.79 Wh | 3714.55 Wh |
+| Unmet energy demand | 1779.21 Wh | 2795.45 Wh |
+| Unused solar energy | 1613.06 Wh | 548.13 Wh |
+| Battery losses | 223.03 Wh | 149.96 Wh |
+| Final battery energy | 0.00 Wh | 0.00 Wh |
+| Demand coverage | 72.67% | 57.06% |
+| Energy balance check | PASSED | PASSED |
+
+### Key Findings
+
+Variable weather conditions reduced energy demand coverage
+from 72.67% to 57.06%, corresponding to a decrease of
+15.61 percentage points.
+
+The reduction in solar generation resulted in longer
+periods of battery depletion and increased unmet
+energy demand.
+
+Despite insufficient overall energy supply, 548.13 Wh
+of solar energy remained unused due to battery capacity
+and charging power constraints.
+
+These findings highlight the importance of evaluating
+battery sizing and energy management strategies under
+variable operating conditions.
+
+### Engineering Analysis – Critical Weather Factor
+
+A critical weather factor was derived to determine the
+minimum solar generation required to cover the base load
+and enable battery charging.
+
+The system has a maximum solar power of 120 W and
+a constant base load of 30 W.
+
+The critical weather factor is calculated as:
+
+$$
+f_{critical} = \frac{P_{base}}{P_{solar,max}}
+$$
+
+$$
+f_{critical} = \frac{30}{120} = 0.25
+$$
+
+This results in three operating conditions:
+
+| Weather factor | System behaviour |
+|---|---|
+| f < 0.25 | Solar generation never covers the base load |
+| f = 0.25 | Solar generation covers the base load only at solar noon |
+| f > 0.25 | Surplus power may be available for battery charging |
+
+### Hypothesis and Verification
+
+Based on this calculation, it was predicted that the
+battery would not charge during the fourth simulation
+day, when the weather factor equals 0.25.
+
+The maximum available solar power on this day is:
+
+$$
+P_{solar,max} = 120 \cdot 0.25 = 30 \text{ W}
+$$
+
+Since the minimum electrical load is also 30 W,
+no surplus power is available for battery charging.
+
+The simulation confirmed this hypothesis. The battery
+state of charge remained at 0% throughout the fourth day.
+
+An automated integration test was implemented to verify
+that the battery state of charge never increases during
+this period.
+
+### Model Limitations
+
+- Weather factors remain constant throughout each day.
+- Solar generation follows a simplified sinusoidal profile.
+- Temperature effects and seasonal variations are neglected.
+- Battery degradation and self-discharge are not modelled.
+- Weather conditions are synthetic.
+- Experimental hardware validation is still pending.
+
+## Software Architecture
+
+GridSense follows a modular software architecture.
+Individual components are separated into dedicated
+Python modules to improve maintainability, reusability
+and testability.
+
+| File | Responsibility |
+|---|---|
+| solar_model.py | Solar power generation and electrical load profiles |
+| battery_model.py | Battery charging, discharging and energy storage |
+| weather_model.py | Weather factors and input validation |
+| simulation.py | Single-day energy simulation |
+| capacity_study.py | Battery capacity parameter study |
+| multi_day_simulation.py | Multi-day simulation and scenario comparison |
+
+### Simulation Functions
+
+The multi-day simulation was refactored into two
+reusable functions.
+
+- `run_simulation(use_weather=True)` performs the energy
+  simulation and returns the results as a Python dictionary.
+- `plot_simulation(results, title, filename)` generates
+  and saves the battery state-of-charge graph.
+
+The simulation can be executed with or without weather
+effects, enabling reproducible scenario comparisons.
 
 ## Software Testing and Validation
 
-GridSense includes an automated test suite using Python's
-built-in unittest framework.
+GridSense includes an automated test suite based on
+Python's built-in unittest framework.
 
 ### Test Coverage
 
@@ -139,19 +402,54 @@ built-in unittest framework.
 | Solar generation model | 7 | Passed |
 | Electrical load model | 6 | Passed |
 | Input validation | 8 | Passed |
-| Total | 31 | Passed |
+| Weather model | 10 | Passed |
+| Integration tests | 11 | Passed |
+| **Total** | **52** | **Passed** |
 
-### Input Validation
+### Unit Testing
 
-The battery model rejects invalid numerical inputs,
-including negative energy levels, invalid capacities,
-non-positive time steps and non-finite values.
+Unit tests verify individual model components, including:
+
+- Battery charging and discharging behaviour
+- Battery capacity constraints
+- Charging and discharging efficiency
+- Solar generation at different times of day
+- Electrical load profiles
+- Weather factor boundaries
+- Invalid input handling
+
+### Integration Testing
+
+Integration tests verify the interaction between
+multiple model components and the complete simulation.
+
+The following properties are evaluated:
+
+- Simulation duration and time resolution
+- Energy conservation
+- Total energy demand
+- Weather-dependent solar generation
+- Battery state-of-charge limits
+- Critical weather factor behaviour
+- Energy demand coverage
 
 ### Regression Testing
 
-The seven-day simulation was repeated after implementing
-input validation. All reported numerical results remained
-unchanged, and the energy conservation check passed.
+Selected numerical results are verified against
+reference values to detect unintended changes
+during future development.
+
+### Energy Conservation
+
+The simulation verifies the following energy balance:
+
+$$
+E_{solar} + E_{initial} =
+E_{supplied} + E_{unused} + E_{losses} + E_{final}
+$$
+
+The absolute energy balance error must remain below
+0.000001 Wh.
 
 ### Running the Tests
 
@@ -159,8 +457,8 @@ Execute the following command from the project directory:
 
     python -m unittest discover -v
 
-### Limitations
+### Validation Limitations
 
-The current tests verify selected mathematical and
+Automated tests verify selected mathematical and
 software properties. Experimental validation against
 physical hardware is still pending.
