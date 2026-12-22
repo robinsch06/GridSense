@@ -42,16 +42,24 @@ the utilization of solar energy and battery storage.
 - Modular software architecture
 - Automated unit and integration testing
 - Energy conservation verification
+- Multi-day battery capacity analysis
+- Automated parameter studies
+- Battery capacity plateau identification
+- Comparative scenario analysis
+- CSV data export
 
 ### In Progress
 
-- Battery capacity analysis under variable weather conditions
-- Energy system performance optimization
+- Energy system performance analysis
+- Hardware selection and prototype planning
 
 ### Planned
 
+- Solar panel sizing analysis
+- Battery charging power optimization
 - ESP32-based monitoring prototype
 - Electrical power measurements
+- Sensor calibration and measurement accuracy analysis
 - Experimental model validation
 - Predictive load scheduling
 - Interactive monitoring dashboard
@@ -60,15 +68,33 @@ the utilization of solar energy and battery storage.
 
 ### December 2026
 
+#### Initial Development
+
 - Initialized the project and configured the development environment.
 - Developed mathematical solar, load and battery models.
 - Implemented a 24-hour energy system simulation.
 - Conducted a battery capacity parameter study.
 - Extended the simulation to seven consecutive days.
+
+#### Weather Modelling and Software Architecture
+
 - Introduced variable weather conditions.
+- Derived the critical weather factor mathematically.
 - Refactored the simulation into reusable functions.
 - Implemented 52 automated tests.
 - Verified energy conservation across both simulation scenarios.
+
+#### Extended Battery Capacity Analysis
+
+- Introduced configurable battery capacity and initial energy.
+- Evaluated 37 battery capacities across two weather scenarios.
+- Performed 74 simulations with 149184 simulation steps in total.
+- Investigated demand coverage, unused energy and unmet demand.
+- Identified a battery capacity plateau at 500 Wh in both scenarios.
+- Evaluated the initial engineering hypothesis.
+- Derived the theoretical upper limit of demand coverage.
+- Implemented automated CSV data export.
+- Extended the automated test suite to 57 tests.
 
 ## Installation and Usage
 
@@ -113,6 +139,19 @@ Seven-day simulation with and without weather effects:
 ```bash
 python multi_day_simulation.py
 ```
+Multi-day battery capacity parameter study:
+
+```bash
+python multi_day_capacity_study.py
+```
+
+This script performs 74 simulations and generates
+the following output files:
+
+- capacity_vs_coverage.png
+- capacity_vs_unused_energy.png
+- capacity_vs_unmet_energy.png
+- multi_day_capacity_results.csv
 
 ### Running the Tests
 
@@ -360,6 +399,249 @@ this period.
 - Weather conditions are synthetic.
 - Experimental hardware validation is still pending.
 
+## Multi-Day Battery Capacity Study
+
+A parameter study was conducted to investigate the
+influence of battery capacity on energy demand coverage,
+unused solar energy and unmet energy demand under
+different weather conditions.
+
+### Research Question
+
+How does battery capacity influence the performance
+of a standalone solar energy system under constant
+and variable weather conditions?
+
+### Hypothesis
+
+Increasing battery capacity was expected to provide
+greater benefits under variable weather conditions,
+as additional storage could potentially compensate
+for periods of reduced solar generation.
+
+### Experimental Setup
+
+| Parameter | Value |
+|---|---:|
+| Minimum battery capacity | 100 Wh |
+| Maximum battery capacity | 1000 Wh |
+| Capacity increment | 25 Wh |
+| Initial battery energy | 50 Wh |
+| Simulation duration | 7 days |
+| Time resolution | 5 minutes |
+| Maximum solar power | 120 W |
+| Maximum charging power | 80 W |
+| Maximum discharging power | 80 W |
+| Charging efficiency | 95% |
+| Discharging efficiency | 95% |
+| Battery configurations | 37 |
+| Weather scenarios | 2 |
+| Total simulations | 74 |
+| Total simulation steps | 149184 |
+
+### Methodology
+
+Each battery capacity was evaluated under two scenarios:
+
+- Constant daily solar generation profiles.
+- Variable daily solar generation using synthetic weather factors.
+
+The initial battery energy was fixed at 50 Wh for all
+configurations to ensure comparable starting conditions.
+
+All other system parameters remained unchanged to
+isolate the influence of battery capacity.
+
+### Battery Capacity vs. Demand Coverage
+
+![Battery Capacity vs Demand Coverage](capacity_vs_coverage.png)
+
+Energy demand coverage increases with battery capacity
+in both simulation scenarios until a plateau is reached.
+
+| Battery Capacity | Without Weather | With Weather |
+|---|---:|---:|
+| 100 Wh | 50.78% | 43.29% |
+| 200 Wh | 61.00% | 49.76% |
+| 300 Wh | 71.21% | 55.60% |
+| 400 Wh | 81.01% | 59.32% |
+| 500 Wh | 89.69% | 60.76% |
+| 600 Wh | 89.69% | 60.76% |
+| 1000 Wh | 89.69% | 60.76% |
+
+An automated analysis identified 500 Wh as the smallest
+tested battery capacity achieving maximum demand
+coverage in both scenarios.
+
+Increasing battery capacity beyond 500 Wh provided
+no additional improvement in demand coverage under
+the simulated conditions.
+
+### Battery Capacity vs. Unused Solar Energy
+
+![Battery Capacity vs Unused Solar Energy](capacity_vs_unused_energy.png)
+
+Increasing battery capacity reduced the amount of
+unused solar energy in both scenarios.
+
+| Battery Capacity | Without Weather | With Weather |
+|---|---:|---:|
+| 100 Wh | 3086.74 Wh | 1436.01 Wh |
+| 200 Wh | 2349.90 Wh | 969.18 Wh |
+| 300 Wh | 1613.06 Wh | 548.13 Wh |
+| 400 Wh | 876.21 Wh | 250.35 Wh |
+| 500 Wh | 146.14 Wh | 41.75 Wh |
+
+Residual unused solar energy remained even at larger
+battery capacities due to the maximum charging power
+constraint of 80 W.
+
+At peak solar generation, the available surplus power is:
+
+$$
+P_{surplus} = 120 - 30 = 90 \text{ W}
+$$
+
+The maximum charging power therefore limits solar
+energy utilization during periods of high generation.
+
+### Battery Capacity vs. Unmet Energy Demand
+
+![Battery Capacity vs Unmet Energy Demand](capacity_vs_unmet_energy.png)
+
+Increasing battery capacity reduced unmet energy demand
+until the storage capacity plateau was reached.
+
+| Battery Capacity | Without Weather | With Weather |
+|---|---:|---:|
+| 100 Wh | 3204.21 Wh | 3691.76 Wh |
+| 200 Wh | 2539.21 Wh | 3270.45 Wh |
+| 300 Wh | 1874.21 Wh | 2890.45 Wh |
+| 400 Wh | 1236.03 Wh | 2648.52 Wh |
+| 500 Wh | 671.27 Wh | 2554.40 Wh |
+
+At a battery capacity of 500 Wh, unmet energy demand
+remained significantly higher under variable weather
+conditions.
+
+The results demonstrate that additional battery storage
+alone cannot compensate for insufficient solar energy
+generation.
+
+### Hypothesis Evaluation
+
+The initial hypothesis suggested that increasing battery
+capacity would provide greater benefits under variable
+weather conditions.
+
+The simulation results did not support this hypothesis
+under the investigated conditions.
+
+Increasing battery capacity from 100 Wh to 500 Wh
+resulted in the following improvements:
+
+| Scenario | Initial Coverage | Final Coverage | Improvement |
+|---|---:|---:|---:|
+| Without Weather | 50.78% | 89.69% | 38.91 pp |
+| With Weather | 43.29% | 60.76% | 17.47 pp |
+
+The abbreviation pp represents percentage points.
+
+Under variable weather conditions, reduced solar
+generation limits the amount of surplus energy
+available for battery charging.
+
+Consequently, additional storage capacity provides
+a smaller improvement in energy demand coverage.
+
+### Theoretical Maximum Demand Coverage
+
+The theoretical upper limit of energy demand coverage
+was calculated using the total available energy.
+
+Assuming lossless energy storage and complete
+utilization of generated solar energy:
+
+$$
+C_{max} \leq \frac{E_{solar} + E_{initial}}{E_{demand}}
+\cdot 100
+$$
+
+For the variable weather scenario:
+
+$$
+C_{max} \leq \frac{4262.64 + 50}{6510} \cdot 100
+$$
+
+$$
+C_{max} \leq 66.25\%
+$$
+
+The simulated maximum demand coverage was 60.76%.
+
+The difference is attributable to battery losses,
+unused solar energy and any energy remaining in
+storage at the end of the simulation.
+
+Even with unlimited storage capacity, the available
+solar energy would be insufficient to achieve
+100% demand coverage under these conditions.
+
+### Engineering Conclusions
+
+The parameter study identified three important
+factors influencing system performance.
+
+#### Battery Capacity
+
+Additional storage capacity improves energy utilization
+until the available surplus energy can be accommodated
+within the system's operating constraints.
+
+#### Charging Power
+
+The maximum charging power limits the rate at which
+surplus solar energy can be stored.
+
+#### Solar Generation
+
+Insufficient solar generation imposes an upper limit
+on achievable energy demand coverage.
+
+### Future Optimization Strategies
+
+Potential improvements include:
+
+- Increasing installed solar generation capacity.
+- Investigating higher battery charging power limits.
+- Reducing electrical energy consumption.
+- Implementing intelligent load scheduling.
+- Incorporating solar generation forecasts.
+
+Future studies will investigate how these parameters
+interact and influence overall system performance.
+
+### Simulation Data Export
+
+All numerical results of the battery capacity study
+are exported to a CSV file for further analysis
+and reproducibility.
+
+The dataset contains 37 battery configurations
+and results from 74 individual simulations.
+
+The following quantities are included:
+
+- Battery capacity
+- Energy demand coverage
+- Unused solar energy
+- Unmet energy demand
+
+Each performance metric is provided for both
+simulation scenarios.
+
+[View Complete Simulation Results (CSV)](multi_day_capacity_results.csv)
+
 ## Software Architecture
 
 GridSense follows a modular software architecture.
@@ -375,19 +657,42 @@ and testability.
 | simulation.py | Single-day energy simulation |
 | capacity_study.py | Battery capacity parameter study |
 | multi_day_simulation.py | Multi-day simulation and scenario comparison |
+| multi_day_capacity_study.py | Multi-day battery capacity analysis, scenario comparison and CSV export |
 
 ### Simulation Functions
 
-The multi-day simulation was refactored into two
-reusable functions.
+The multi-day simulation is implemented using reusable
+and configurable Python functions.
 
-- `run_simulation(use_weather=True)` performs the energy
-  simulation and returns the results as a Python dictionary.
-- `plot_simulation(results, title, filename)` generates
-  and saves the battery state-of-charge graph.
+```python
+run_simulation(
+    use_weather=True,
+    battery_capacity=BATTERY_CAPACITY,
+    initial_battery_energy=150
+)
+```
 
-The simulation can be executed with or without weather
-effects, enabling reproducible scenario comparisons.
+The simulation accepts three configurable parameters.
+
+| Parameter | Default | Description |
+|---|---|---|
+| use_weather | True | Enables weather-dependent solar generation |
+| battery_capacity | 300 Wh | Maximum battery storage capacity |
+| initial_battery_energy | 150 Wh | Initial stored energy |
+
+The function returns a dictionary containing simulation
+results, energy metrics and time-series data.
+
+The plotting function generates and saves battery
+state-of-charge diagrams.
+
+```python
+plot_simulation(results, title, filename)
+```
+
+Separating simulation logic from visualization enables
+automated testing, parameter studies and reproducible
+scenario comparisons.
 
 ## Software Testing and Validation
 
@@ -404,7 +709,8 @@ Python's built-in unittest framework.
 | Input validation | 8 | Passed |
 | Weather model | 10 | Passed |
 | Integration tests | 11 | Passed |
-| **Total** | **52** | **Passed** |
+| Battery capacity study | 5 | Passed |
+| **Total** | **57** | **Passed** |
 
 ### Unit Testing
 
@@ -432,6 +738,28 @@ The following properties are evaluated:
 - Battery state-of-charge limits
 - Critical weather factor behaviour
 - Energy demand coverage
+
+### Battery Capacity Study Testing
+
+Additional automated tests were implemented to verify
+system behaviour across all 37 battery capacities
+under both weather scenarios.
+
+The following properties are tested:
+
+- Energy conservation across all 74 simulations.
+- Battery state of charge remains between 0% and 100%.
+- Demand coverage does not decrease with increasing
+  battery capacity.
+- Unused solar energy does not increase with increasing
+  battery capacity.
+- Total energy demand remains constant at 6510 Wh.
+
+The battery state-of-charge test evaluates 149258
+individual state-of-charge values across all simulations.
+
+These tests verify selected physical and mathematical
+properties under the defined simulation conditions.
 
 ### Regression Testing
 

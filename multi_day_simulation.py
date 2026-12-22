@@ -8,12 +8,15 @@ from battery_model import (
     CHARGE_EFFICIENCY,
     DISCHARGE_EFFICIENCY
 )
-def run_simulation(use_weather=True):
+def run_simulation(
+    use_weather=True,
+    battery_capacity=BATTERY_CAPACITY,
+    initial_battery_energy=150
+):
     number_of_days = 7
     time_step = 5 / 60
     number_of_steps = int(number_of_days * 24 / time_step)
 
-    initial_battery_energy = 150
     battery_energy = initial_battery_energy
 
     total_solar_energy = 0
@@ -23,7 +26,7 @@ def run_simulation(use_weather=True):
     total_battery_losses = 0
 
     times = [0]
-    soc_values = [battery_energy / BATTERY_CAPACITY * 100]
+    soc_values = [battery_energy / battery_capacity * 100]
 
 
     for step in range(number_of_steps):
@@ -45,7 +48,8 @@ def run_simulation(use_weather=True):
         battery_energy, charge_power, discharge_power = update_battery(
             net_power,
             battery_energy,
-            time_step
+            time_step,
+            capacity=battery_capacity
         )
 
         unmet_power = max(0, -net_power) - discharge_power
@@ -66,7 +70,7 @@ def run_simulation(use_weather=True):
         total_unused_energy += unused_power * time_step
         total_battery_losses += charging_loss + discharging_loss
 
-        soc = battery_energy / BATTERY_CAPACITY * 100
+        soc = battery_energy / battery_capacity * 100
 
         times.append((step + 1) * time_step)
         soc_values.append(soc)
