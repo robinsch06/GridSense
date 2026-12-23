@@ -47,6 +47,10 @@ the utilization of solar energy and battery storage.
 - Battery capacity plateau identification
 - Comparative scenario analysis
 - CSV data export
+- Configurable peak solar generation power
+- Solar power parameter study
+- Automated solar power requirement analysis
+- Weather-dependent solar power comparison
 
 ### In Progress
 
@@ -63,6 +67,10 @@ the utilization of solar energy and battery storage.
 - Experimental model validation
 - Predictive load scheduling
 - Interactive monitoring dashboard
+- Combined solar power and battery capacity optimisation
+- Two-dimensional parameter analysis and heatmap visualisation
+- Battery charging power sensitivity analysis
+- Initial battery energy sensitivity analysis
 
 ## Development Log
 
@@ -95,6 +103,19 @@ the utilization of solar energy and battery storage.
 - Derived the theoretical upper limit of demand coverage.
 - Implemented automated CSV data export.
 - Extended the automated test suite to 57 tests.
+
+#### Solar Power Parameter Study
+
+- Introduced configurable peak solar generation power.
+- Conducted a solar power parameter study with 82 seven-day simulations.
+- Analysed the relationship between solar power, demand coverage,
+  unused solar energy and unmet energy demand.
+- Implemented automatic solar power requirement calculations
+  for predefined demand coverage targets.
+- Quantified the influence of weather conditions on required solar power.
+- Exported solar power simulation results to CSV.
+- Added six automated solar power study tests, bringing the
+  total number of automated tests to 63.
 
 ## Installation and Usage
 
@@ -152,6 +173,27 @@ the following output files:
 - capacity_vs_unused_energy.png
 - capacity_vs_unmet_energy.png
 - multi_day_capacity_results.csv
+
+Solar power parameter study:
+
+```bash
+python solar_power_study.py
+```
+
+This study evaluates 41 different solar power configurations
+ranging from 100 W to 500 W under two weather scenarios,
+resulting in 82 individual seven-day simulations.
+
+The simulation automatically generates the following output files:
+
+- solar_power_vs_coverage.png
+- solar_power_vs_unused_energy.png
+- solar_power_vs_unmet_energy.png
+- solar_power_results.csv
+
+The program also determines the minimum tested solar power
+required to achieve demand coverage targets of 85%, 90%
+and 95%, where achievable.
 
 ### Running the Tests
 
@@ -642,6 +684,110 @@ simulation scenarios.
 
 [View Complete Simulation Results (CSV)](multi_day_capacity_results.csv)
 
+## Solar Power Parameter Study
+
+### Objective
+
+The objective of this study is to investigate how the maximum
+solar generation power influences energy demand coverage,
+unused solar energy and unmet energy demand under different
+weather conditions.
+
+### Simulation Parameters
+
+| Parameter | Value |
+|---|---:|
+| Minimum solar power | 100 W |
+| Maximum solar power | 500 W |
+| Solar power increment | 10 W |
+| Battery capacity | 512 Wh |
+| Initial battery energy | 50 Wh |
+| Maximum charging power | 80 W |
+| Maximum discharging power | 80 W |
+| Charging efficiency | 95% |
+| Discharging efficiency | 95% |
+| Simulation duration | 7 days |
+| Time resolution | 5 minutes |
+| Weather scenarios | 2 |
+| Total simulations | 82 |
+| Total simulation steps | 165,312 |
+
+### Solar Power vs. Demand Coverage
+
+![Solar Power vs. Demand Coverage](solar_power_vs_coverage.png)
+
+Increasing solar power improves energy demand coverage in both
+simulation scenarios. However, the marginal improvement decreases
+as solar power increases.
+
+### Solar Power vs. Unused Solar Energy
+
+![Solar Power vs. Unused Solar Energy](solar_power_vs_unused_energy.png)
+
+Unused solar energy increases significantly with higher solar
+generation capacity due to limitations in battery storage,
+charging power and instantaneous electrical demand.
+
+### Solar Power vs. Unmet Energy Demand
+
+![Solar Power vs. Unmet Energy Demand](solar_power_vs_unmet_energy.png)
+
+Increasing solar power reduces unmet energy demand.
+However, residual energy deficits remain even at the highest
+investigated solar power.
+
+### Results
+
+Selected simulation results with variable weather conditions:
+
+| Solar Power | Demand Coverage | Unused Energy | Unmet Demand |
+|---:|---:|---:|---:|
+| 300 W | 86.27% | 4616.34 Wh | 893.62 Wh |
+| 400 W | 90.93% | 7838.68 Wh | 590.64 Wh |
+| 500 W | 93.33% | 11220.89 Wh | 434.52 Wh |
+
+### Required Solar Power Analysis
+
+The minimum tested solar power required to achieve selected
+demand coverage targets was determined automatically.
+
+| Target Coverage | Without Weather | With Weather | Increase |
+|---:|---:|---:|---:|
+| 85% | 120 W | 290 W | 141.67% |
+| 90% | 130 W | 380 W | 192.31% |
+| 95% | Not reached | Not reached | N/A |
+
+### Engineering Findings
+
+- Increasing solar power results in diminishing marginal improvements
+  in demand coverage.
+- Variable weather conditions significantly increase the solar
+  power required to achieve a given coverage target.
+- Increasing solar power alone cannot eliminate all energy deficits
+  under the investigated conditions.
+- Significant amounts of unused solar energy can coexist with
+  unmet energy demand due to temporal differences between
+  generation and consumption.
+- Battery capacity, charging power and initial battery energy
+  influence the achievable demand coverage.
+
+### Limitations and Further Investigation
+
+The results are specific to the selected battery capacity,
+initial battery energy, load profile and weather scenario.
+
+The required solar power values are limited by the investigated
+range and the 10 W increment.
+
+A combined parameter study of solar power and battery capacity
+is required to investigate their interaction and identify
+suitable system configurations.
+
+### Simulation Data
+
+The complete simulation results are available in
+[solar_power_results.csv](solar_power_results.csv).
+
 ## Software Architecture
 
 GridSense follows a modular software architecture.
@@ -651,13 +797,14 @@ and testability.
 
 | File | Responsibility |
 |---|---|
-| solar_model.py | Solar power generation and electrical load profiles |
+| solar_model.py | Solar power generation with configurable peak power and time-dependent electrical load profiles |
 | battery_model.py | Battery charging, discharging and energy storage |
 | weather_model.py | Weather factors and input validation |
 | simulation.py | Single-day energy simulation |
 | capacity_study.py | Battery capacity parameter study |
-| multi_day_simulation.py | Multi-day simulation and scenario comparison |
+| multi_day_simulation.py | Seven-day energy simulation with configurable battery capacity, initial battery energy, peak solar power and optional weather effects |
 | multi_day_capacity_study.py | Multi-day battery capacity analysis, scenario comparison and CSV export |
+| solar_power_study.py | Investigates the influence of solar power on demand coverage, unused solar energy and unmet energy demand under different weather conditions |
 
 ### Simulation Functions
 
@@ -710,7 +857,8 @@ Python's built-in unittest framework.
 | Weather model | 10 | Passed |
 | Integration tests | 11 | Passed |
 | Battery capacity study | 5 | Passed |
-| **Total** | **57** | **Passed** |
+| Solar power study | 6 | Passed |
+| **Total** | **63** | **Passed** |
 
 ### Unit Testing
 

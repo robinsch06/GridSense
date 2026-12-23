@@ -11,7 +11,8 @@ from battery_model import (
 def run_simulation(
     use_weather=True,
     battery_capacity=BATTERY_CAPACITY,
-    initial_battery_energy=150
+    initial_battery_energy=150,
+    maximum_solar_power=120
 ):
     number_of_days = 7
     time_step = 5 / 60
@@ -40,7 +41,7 @@ def run_simulation(
         else:
             factor = 1.0
 
-        solar = solar_power(hour_of_day) * factor
+        solar = solar_power(hour_of_day, maximum_solar_power) * factor
         load = load_power(hour_of_day)
 
         net_power = solar - load
