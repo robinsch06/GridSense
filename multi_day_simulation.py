@@ -5,6 +5,7 @@ from weather_model import weather_factor
 from battery_model import (
     update_battery,
     BATTERY_CAPACITY,
+     MAX_CHARGE_POWER,
     CHARGE_EFFICIENCY,
     DISCHARGE_EFFICIENCY
 )
@@ -12,7 +13,8 @@ def run_simulation(
     use_weather=True,
     battery_capacity=BATTERY_CAPACITY,
     initial_battery_energy=150,
-    maximum_solar_power=120
+    maximum_solar_power=120,
+    maximum_charge_power=MAX_CHARGE_POWER
 ):
     number_of_days = 7
     time_step = 5 / 60
@@ -50,7 +52,8 @@ def run_simulation(
             net_power,
             battery_energy,
             time_step,
-            capacity=battery_capacity
+            capacity=battery_capacity,
+            maximum_charge_power=maximum_charge_power
         )
 
         unmet_power = max(0, -net_power) - discharge_power

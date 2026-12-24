@@ -51,6 +51,12 @@ the utilization of solar energy and battery storage.
 - Solar power parameter study
 - Automated solar power requirement analysis
 - Weather-dependent solar power comparison
+- Solar panel sizing analysis
+- Combined solar power and battery capacity optimisation
+- Two-dimensional parameter analysis and heatmap visualisation
+- Battery charging power sensitivity analysis
+- Pareto optimisation for 95% energy demand coverage
+- Fine parameter analysis with 1 W and 1 Wh resolution
 
 ### In Progress
 
@@ -59,7 +65,6 @@ the utilization of solar energy and battery storage.
 
 ### Planned
 
-- Solar panel sizing analysis
 - Battery charging power optimization
 - ESP32-based monitoring prototype
 - Electrical power measurements
@@ -67,9 +72,6 @@ the utilization of solar energy and battery storage.
 - Experimental model validation
 - Predictive load scheduling
 - Interactive monitoring dashboard
-- Combined solar power and battery capacity optimisation
-- Two-dimensional parameter analysis and heatmap visualisation
-- Battery charging power sensitivity analysis
 - Initial battery energy sensitivity analysis
 
 ## Development Log
@@ -116,6 +118,15 @@ the utilization of solar energy and battery storage.
 - Exported solar power simulation results to CSV.
 - Added six automated solar power study tests, bringing the
   total number of automated tests to 63.
+
+#### Combined System Sizing and Pareto Analysis
+
+- Compared 1,681 solar and battery configurations under two weather scenarios.
+- Identified 372 configurations meeting the 95% target with variable weather and 12 Pareto-optimal configurations on the coarse grid.
+- Refined the battery capacity search to 1 Wh steps between 400 W and 420 W of peak solar power.
+- Added a configurable battery charging limit and evaluated five limits for two systems.
+- Exported the combined, fine and charging power study results as CSV files.
+- Added 25 automated tests, bringing the total to 88 passing tests.
 
 ## Installation and Usage
 
@@ -788,6 +799,125 @@ suitable system configurations.
 The complete simulation results are available in
 [solar_power_results.csv](solar_power_results.csv).
 
+## Combined Solar Power and Battery Capacity Study
+
+How much battery storage does a solar system need to cover at least 95% of
+weekly energy demand? GridSense tested 1,681 combinations under two weather
+scenarios, for a total of 3,362 simulations. Each run covered seven days in
+five-minute steps, starting with 50 Wh stored in the battery. The maximum
+charging power was 80 W.
+
+| Parameter | Minimum | Maximum | Step | Values |
+|---|---:|---:|---:|---:|
+| Peak solar power | 100 W | 500 W | 10 W | 41 |
+| Battery capacity | 100 Wh | 1,100 Wh | 25 Wh | 41 |
+
+The baseline used the same solar generation profile every day. The variable
+weather scenario scaled daily generation by factors of 1.00, 0.80, 0.50,
+0.25, 0.35, 0.75 and 1.00. Coverage is the percentage of total energy demand
+supplied over the week.
+
+### Weather and storage requirements
+
+![Demand coverage by solar power and battery capacity with variable weather](combined_coverage_with_weather.png)
+
+The black lines show combinations with approximately 85%, 90% and 95%
+coverage. The sizing analysis uses 95% as its minimum. The dashed blue line
+marks the smallest tested battery that reaches the highest coverage observed
+at each solar power level.
+
+![Demand coverage under uniform and variable daily solar generation](combined_parameter_comparison.png)
+
+At 340 W, coverage stopped increasing at 575 Wh in the baseline and at
+1,000 Wh with variable weather. A smaller 800 Wh battery already reached
+95.15% with variable weather. The battery needed to meet the target can
+therefore be smaller than the battery needed to reach the plateau.
+
+![State of charge of a 1000 Wh battery at four solar power levels](battery_solar_comparison.png)
+
+The shaded interval covers days four and five, when the daily generation
+factors fell to 0.25 and 0.35. With a 1,000 Wh battery, the 330 W system
+ran out of stored energy the following morning. The 340 W system retained
+a small reserve. Higher solar power helped the battery recover between nights.
+
+### Pareto optimisation at 95% coverage
+
+With variable weather, 372 of the 1,681 configurations supplied at least 95%
+of weekly demand. A system was excluded if another qualifying system used
+no more solar power and no more battery capacity, with a smaller value for
+at least one of the two. This left 12 Pareto-optimal systems on the tested grid.
+
+![Feasible systems and the 12 points on the Pareto front](pareto_front.png)
+
+| Peak solar power | Battery capacity | Weekly coverage |
+|---:|---:|---:|
+| 310 W | 925 Wh | 95.25% |
+| 320 W | 875 Wh | 95.15% |
+| 330 W | 850 Wh | 95.35% |
+| 340 W | 800 Wh | 95.15% |
+| 350 W | 775 Wh | 95.28% |
+| 360 W | 725 Wh | 95.03% |
+| 370 W | 700 Wh | 95.13% |
+| 380 W | 675 Wh | 95.21% |
+| 390 W | 650 Wh | 95.28% |
+| 400 W | 625 Wh | 95.34% |
+| 410 W | 575 Wh | 95.00% |
+| 450 W | 550 Wh | 95.19% |
+
+The threshold was applied before rounding. For example, the 410 W system
+with 575 Wh achieved about 95.00165%. The connecting lines are visual guides.
+Only the plotted points represent tested Pareto-optimal systems.
+
+[Download the combined study results (CSV)](combined_parameter_results.csv)
+
+## Fine Parameter Study
+
+The fine study tested each solar power from 400 W to 420 W in 1 W steps.
+For each power level, it searched from 550 Wh to 625 Wh in 1 Wh steps for
+the first battery capacity that reached 95% coverage with variable weather.
+
+![Coarse Pareto front and fine results from 400 W to 420 W](pareto_comparison.png)
+
+| Peak solar power | Minimum battery capacity | Weekly coverage |
+|---:|---:|---:|
+| 400 W | 602 Wh | 95.0002% |
+| 410 W | 575 Wh | 95.0017% |
+| 420 W | 561 Wh | 95.0106% |
+
+At 400 W, the coarse grid first met the target at 625 Wh. The finer grid
+reduced this estimate by 23 Wh to 602 Wh. At 601 Wh, coverage fell to
+94.9856%. These results show how the grid spacing affects sizing estimates.
+
+[Download all 21 fine study results (CSV)](fine_parameter_results.csv)
+
+## Maximum Charging Power Study
+
+The study varied the battery's charging power limit for two systems while
+keeping the seven-day weather profile and initial energy of 50 Wh fixed.
+
+| Maximum charging power | 300 W solar, 512 Wh battery | 340 W solar, 800 Wh battery |
+|---:|---:|---:|
+| 40 W | 76.10% | 77.92% |
+| 60 W | 84.98% | 90.18% |
+| 80 W | 86.27% | 95.15% |
+| 120 W | 86.27% | 95.39% |
+| 160 W | 86.27% | 95.39% |
+
+For the 340 W system, 80 W was the lowest tested charging limit that met
+the 95% target. Increasing it to 120 W added about 0.25 percentage points
+of coverage, calculated from the unrounded results. Increasing it again
+to 160 W produced no further gain. The 300 W system stayed below 95%
+for every charging limit tested.
+
+[Download the charging power results (CSV)](charge_power_results.csv)
+
+### Scope and limitations
+
+These results describe a simulated week with a fixed load profile, weather
+sequence and starting energy. A system close to 95% has little margin for a
+change in demand or sunlight. The study does not establish annual reliability,
+hardware performance or the lowest purchase cost.
+
 ## Software Architecture
 
 GridSense follows a modular software architecture.
@@ -798,13 +928,17 @@ and testability.
 | File | Responsibility |
 |---|---|
 | solar_model.py | Solar power generation with configurable peak power and time-dependent electrical load profiles |
-| battery_model.py | Battery charging, discharging and energy storage |
+| battery_model.py | Models charging, discharging, energy losses and storage limits with configurable maximum charging power |
 | weather_model.py | Weather factors and input validation |
 | simulation.py | Single-day energy simulation |
 | capacity_study.py | Battery capacity parameter study |
-| multi_day_simulation.py | Seven-day energy simulation with configurable battery capacity, initial battery energy, peak solar power and optional weather effects |
+| multi_day_simulation.py | Runs a seven-day simulation with configurable weather, battery capacity, initial energy, peak solar power and charging power limit |
 | multi_day_capacity_study.py | Multi-day battery capacity analysis, scenario comparison and CSV export |
 | solar_power_study.py | Investigates the influence of solar power on demand coverage, unused solar energy and unmet energy demand under different weather conditions |
+| combined_parameter_study.py | Compares solar and battery sizes across two weather scenarios, plots the results and exports the combined data |
+| pareto_analysis.py | Finds non-dominated solar power and battery capacity pairs among systems that meet the coverage target |
+| fine_parameter_study.py | Finds the first qualifying battery capacity at each solar power level from 400 W to 420 W |
+| charge_power_study.py | Compares five charging power limits for two system configurations |
 
 ### Simulation Functions
 
@@ -841,6 +975,10 @@ Separating simulation logic from visualization enables
 automated testing, parameter studies and reproducible
 scenario comparisons.
 
+The `maximum_charge_power` parameter sets the battery charging limit in watts.
+It defaults to 80 W. The weekly simulation passes this value to the battery
+model at each time step. The discharge power limit is independent of this setting.
+
 ## Software Testing and Validation
 
 GridSense includes an automated test suite based on
@@ -858,7 +996,20 @@ Python's built-in unittest framework.
 | Integration tests | 11 | Passed |
 | Battery capacity study | 5 | Passed |
 | Solar power study | 6 | Passed |
-| **Total** | **63** | **Passed** |
+| Pareto analysis | 10 | Passed |
+| Battery charge limits | 7 | Passed |
+| Weekly simulation with variable charge limits | 3 | Passed |
+| Parameter study CSV exports | 5 | Passed |
+| **Total** | **88** | **Passed** |
+
+The latest test run passed all 88 tests. The Pareto tests check which systems
+remain when solar power and battery capacity are minimised. The charge limit
+tests cover battery behaviour, weekly demand coverage and energy conservation.
+
+The export tests check all 1,681 combinations and their target flags, compare
+selected weather results with new simulations and verify the 12 Pareto points.
+For each of the 21 fine study results, they also check that reducing the
+battery capacity by 1 Wh brings coverage below 95%.
 
 ### Unit Testing
 
@@ -926,6 +1077,21 @@ $$
 
 The absolute energy balance error must remain below
 0.000001 Wh.
+
+### Running the Parameter Studies
+
+Run the following commands from the GridSense project directory. Close any
+open plot windows to let the current script finish before starting the next one.
+
+```bash
+python combined_parameter_study.py
+python fine_parameter_study.py
+python charge_power_study.py
+```
+
+These scripts regenerate the study outputs in the project directory.
+The automated export tests read the three saved CSV files. If an export
+is missing, run the corresponding study before running the tests.
 
 ### Running the Tests
 

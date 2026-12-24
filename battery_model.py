@@ -12,7 +12,8 @@ def update_battery(
     net_power,
     battery_energy,
     time_step,
-    capacity=BATTERY_CAPACITY
+    capacity=BATTERY_CAPACITY,
+    maximum_charge_power=MAX_CHARGE_POWER
 ):
 
     if not all(math.isfinite(value) for value in (
@@ -29,6 +30,11 @@ def update_battery(
     if not 0 <= battery_energy <= capacity:
         raise ValueError("Battery energy is outside valid limits.")
 
+    if not math.isfinite(maximum_charge_power) or maximum_charge_power < 0:
+        raise ValueError(
+            "Maximum charge power must be finite and non-negative."
+        )
+
     charge_power = 0
     discharge_power = 0
 
@@ -38,7 +44,7 @@ def update_battery(
 
         charge_power = min(
             net_power,
-            MAX_CHARGE_POWER,
+            maximum_charge_power,
             free_capacity / (time_step * CHARGE_EFFICIENCY)
         )
 
